@@ -1,0 +1,62 @@
+[project]
+name = "app"
+version = "0.1.0"
+description = ""
+requires-python = ">=3.15"
+dependencies = []
+
+[tool.uv]
+# Supply chain security: reject packages published less than 7 days ago.
+# This "dependency cooldown" gives the community time to detect & yank
+# malicious packages before they can enter this project.
+# (The LiteLLM attack of Mar 2026 was yanked within hours — 7d is generous.)
+exclude-newer = "7 days"
+
+# Supply chain security: never search additional indexes for a package
+# that already exists on the first (primary) index.  This prevents
+# "dependency confusion" attacks where a malicious package with the same
+# name is published to an alternate index.
+# "first-index" is the uv default, but we pin it explicitly so the intent
+# is documented and the setting survives any future default change.
+index-strategy = "first-index"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.15.14",
+]
+
+[tool.ruff]
+target-version = "py315"
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "SIM",    # flake8-simplify
+    "RUF",    # ruff own rules
+    "S",      # flake8-bandit (security)
+    "TCH",    # flake8-type-checking
+    "PERF",   # perflint
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=app --cov-report=term-missing"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/app"]
